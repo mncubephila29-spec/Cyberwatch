@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberWatch by Phila_Mncube</title>
+    <meta name="description" content="Real-time cybersecurity news aggregator. Latest updates from Krebs, BleepingComputer, The Hacker News, and CISA.">
+
+    <!-- Google AdSense - REPLACE ca-pub-XXXXXXXXXXXXXXXX with YOUR ID -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+
+    <style>
+        :root {
+            --bg: #0a0e27;
+            --card: #151933;
+            --accent: #00d9ff;
+            --text: #e4e6eb;
+            --muted: #8b949e;
+            --border: #30363d;
+            --saved: #ffc107;
+        }
+        [data-theme="light"] {
+            --bg: #f6f8fa;
+            --card: #ffffff;
+            --accent: #0969da;
+            --text: #1f2328;
+            --muted: #656d76;
+            --border: #d0d7de;
+            --saved: #9a6700;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: background 0.3s, color 0.3s;
+        }
+        header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+      .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+      .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        h1 {
+            font-size: 1.8rem;
+            color: var(--accent);
+            margin-bottom: 0.25rem;
+        }
+        h1 a { color: inherit; text-decoration: none; }
+      .tagline {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+      .controls {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+      .btn {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-decoration: none;
+            display: inline-block;
+        }
+      .btn:hover { opacity: 0.9; }
+      .btn-secondary {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+      .btn.active {
+            outline: 2px solid var(--accent);
+        }
+        #search {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.5rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            width: 200px;
+        }
+      .last-updated {
+            color: var(--muted);
+            font-size: 0.8rem;
+            margin-left: auto;
+        }
+      .ad-container {
+            margin: 1.5rem 0;
+            text-align: center;
+            min-height: 90px;
+        }
+        main { padding: 2rem 0; min-height: 60vh; }
+      .feed-grid {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        }
+      .article {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            transition: transform 0.2s;
+            position: relative;
+        }
+      .article:hover { transform: translateY(-2px); }
+      .source {
+            color: var(--accent);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+      .title {
+            font-size: 1.1rem;
+            margin: 0.5rem 0;
+            font-weight: 600;
+            padding-right: 1.5rem;
+        }
+      .title a {
+            color: var(--text);
+            text-decoration: none;
+        }
+      .title a:hover { color: var(--accent); }
+      .save-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--muted);
+        }
+      .save-btn.saved { color: var(--saved); }
+      .date {
+            color: var(--muted);
+            font-size: 0.8rem;
+            margin-bottom: 0.75rem;
+        }
+      .desc {
+            color: var(--muted);
+            font-size: 0.9rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+      .loading,.error,.empty {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--muted);
+            grid-column: 1 / -1;
+        }
+      .static-page {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+      .static-page h2 { color: var(--accent); margin-bottom: 1rem; }
+      .static-page h3 { margin: 1.5rem 0 0.5rem 0; }
+      .static-page p,.static-page li { color: var(--muted); margin-bottom: 1rem; }
+      .static-page ul { margin-left: 1.5rem; }
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--muted);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+        }
+      .footer-links a {
+            color: var(--muted);
+            text-decoration: none;
+            margin: 0 0.75rem;
+        }
+      .footer-links a:hover { color: var(--accent); }
+      .badge {
+            background: #ff4757;
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 4px;
+        }
+        @media (max-width: 600px) {
+          .controls { flex-direction: column; align-items: stretch; }
+          .last-updated { margin-left: 0; }
+            #search { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-top">
+                <div>
+                    <h1><a href="#/">CyberWatch</a></h1>
+                    <div class="tagline">Real-time cybersecurity updates, curated by Phila_Mncube</div>
+                </div>
+                <div style="display:flex; gap:0.5rem;">
+                    <button class="btn btn-secondary" id="cveAlertBtn">Enable CVE Alerts</button>
+                    <button class="btn btn-secondary" id="themeToggle">Toggle Theme</button>
+                </div>
+            </div>
+
+            <!-- AdSense Header Banner -->
+            <div class="ad-container">
+                <ins class="adsbygoogle"
+                     style="display:block"
+                     data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                     data-ad-slot="1234567890"
+                     data-ad-format="auto"
+                     data-full-width-responsive="true"></ins>
+                <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            </div>
+
+            <div class="controls" id="mainControls">
+                <button class="btn" onclick="loadNews()">Refresh</button>
+                <button class="btn btn-secondary filter-btn active" data-source="all">All</button>
+                <button class="btn btn-secondary filter-btn" data-source="saved">Saved <span id="savedCount"></span></button>
+                <button class="btn btn-secondary filter-btn" data-source="Krebs on Security">Krebs</button>
+                <button class="btn btn-secondary filter-btn" data-source="BleepingComputer">BleepingComputer</button>
+                <button class="btn btn-secondary filter-btn" data-source="The Hacker News">THN</button>
+                <button class="btn btn-secondary filter-btn" data-source="CISA Alerts">CISA</button>
+                <input type="text" id="search" placeholder="Search headlines...">
+                <span class="last-updated" id="lastUpdated">Loading...</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container" id="mainContent">
+        <div id="newsContainer" class="loading">Fetching latest cybersecurity news...</div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a href="#/">Home</a>
+                <a href="#/about">About</a>
+                <a href="#/privacy">Privacy Policy</a>
+                <a href="mailto:contact@cyberwatch.example">Contact</a>
+            </div>
+            <div style="margin-top:1rem;">
+                CyberWatch aggregates public RSS feeds. All content belongs to original publishers.<br>
+                Auto-refreshes every 15 minutes. Built for Phila_Mncube
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const FEEDS = [
+            { name: 'Krebs on Security', url: 'https://krebsonsecurity.com/feed/' },
+            { name: 'BleepingComputer', url: 'https://www.bleepingcomputer.com/feed/' },
+            { name: 'The Hacker News', url: 'https://feeds.feedburner.com/TheHackersNews' },
+            { name: 'CISA Alerts', url: 'https://www.cisa.gov/cybersecurity-advisories/all.xml' }
+        ];
+
+        const RSS_TO_JSON = 'https://api.rss2json.com/v1/api.json?rss_url=';
+        let allArticles = [];
+        let currentFilter = 'all';
+        let savedArticles = JSON.parse(localStorage.getItem('savedArticles') || '[]');
+        let lastSeenCVE = localStorage.getItem('lastSeenCVE') || '';
+
+        // Theme toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        themeToggle.textContent = savedTheme === 'dark'? '☀️ Light' : '🌙 Dark';
+
+        themeToggle.onclick = () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            const newTheme = current === 'dark'? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            themeToggle.textContent = newTheme === 'dark'? '☀️ Light' : '🌙 Dark';
+        };
+
+        // CVE Alerts
+        document.getElementById('cveAlertBtn').onclick = async () => {
+            if (Notification.permission === 'granted') {
+                alert('CVE alerts already enabled. You will get a notification when new CISA CVEs appear.');
+            } else {
+                const permission = await Notification.requestPermission();
+                if (permission === 'granted') {
+                    new Notification('CyberWatch', { body: 'CVE alerts enabled. Keep this tab open for notifications.' });
+                    document.getElementById('cveAlertBtn').textContent = 'CVE Alerts On';
+                }
+            }
+        };
+
+        function checkForNewCVEs(articles) {
+            if (Notification.permission!== 'granted') return;
+            const cisaArticles = articles.filter(a => a.source === 'CISA Alerts' && /CVE-\d{4}-\d+/i.test(a.title));
+            if (cisaArticles.length && cisaArticles[0].link!== lastSeenCVE) {
+                new Notification('New CVE Alert', {
+                    body: cisaArticles[0].title,
+                    icon: 'https://www.cisa.gov/profiles/cisad8_gov/themes/cisa_d8_gov/favicon.ico'
+                });
+                lastSeenCVE = cisaArticles[0].link;
+                localStorage.setItem('lastSeenCVE', lastSeenCVE);
+            }
+        }
+
+        async function fetchFeed(feed) {
+            try {
+                const res = await fetch(RSS_TO_JSON + encodeURIComponent(feed.url));
+                const data = await res.json();
+                if (data.status!== 'ok') throw new Error('Feed error');
+                return data.items.map(item => ({
+                 ...item,
+                    source: feed.name,
+                    id: item.guid || item.link
+                }));
+            } catch (e) {
+                console.error('Failed to fetch', feed.name, e);
+                return [];
+            }
+        }
+
+        async function loadNews() {
+            const container = document.getElementById('newsContainer');
+            container.className = 'loading';
+            container.innerHTML = 'Fetching latest cybersecurity news...';
+
+            allArticles = (await Promise.all(FEEDS.map(fetchFeed))).flat();
+            allArticles.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+
+            checkForNewCVEs(allArticles);
+            updateSavedCount();
+            renderArticles();
+            document.getElementById('lastUpdated').textContent =
+                'Last updated: ' + new Date().toLocaleTimeString();
+        }
+
+        function toggleSave(articleId) {
+            const idx = savedArticles.indexOf(articleId);
+            if (idx > -1) {
+                savedArticles.splice(idx, 1);
+            } else {
+                savedArticles.push(articleId);
+            }
+            localStorage.setItem('savedArticles', JSON.stringify(savedArticles));
+            updateSavedCount();
+            renderArticles();
+        }
+
+        function updateSavedCount() {
+            const count = savedArticles.length;
+            document.getElementById('savedCount').innerHTML = count? `<span class="badge">${count}</span>` : '';
+        }
+
+        function renderArticles() {
+            const container = document.getElementById('newsContainer');
+            const searchTerm = document.getElementById('search').value.toLowerCase();
+
+            let filtered = allArticles;
+            if (currentFilter === 'saved') {
+                filtered = filtered.filter(a => savedArticles.includes(a.id));
+            } else if (currentFilter!== 'all') {
+                filtered = filtered.filter(a => a.source === currentFilter);
+            }
+            if (searchTerm) {
+                filtered = filtered.filter(a =>
+                    a.title.toLowerCase().includes(searchTerm) ||
+                    a.description.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            if (filtered.length === 0) {
+                container.className = 'empty';
+                container.innerHTML = currentFilter === 'saved'? 'No saved articles yet. Click the bookmark icon to save.' : 'No articles match your filter.';
+                return;
+            }
+
+            container.className = 'feed-grid';
+            container.innerHTML = filtered.slice(0, 30).map((article, index) => {
+                const isSaved = savedArticles.includes(article.id);
+                let html = `
+                <div class="article">
+                    <button class="save-btn ${isSaved? 'saved' : ''}" onclick="toggleSave('${article.id}')" title="${isSaved? 'Unsave' : 'Save'}">
+                        ${isSaved? '★' : '☆'}
+                    </button>
+                    <div class="source">${article.source}</div>
+                    <div class="title">
+                        <a href="${article.link}" target="_blank" rel="noopener">${article.title}</a>
+                    </div>
+                    <div class="date">${new Date(article.pubDate).toLocaleString()}</div>
+                    <div class="desc">${article.description.replace(/<[^>]*>/g, '').substring(0, 200)}...</div>
+                </div>`;
+
+                if (index === 5) {
+                    html += `
+                    <div class="article ad-container">
+                        <ins class="adsbygoogle"
+                             style="display:block"
+                             data-ad-format="fluid"
+                             data-ad-layout-key="-6t+ed+2i-1n-4w"
+                             data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                             data-ad-slot="0987654321"></ins>
+                        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+                    </div>`;
+                }
+                return html;
+            }).join('');
+        }
+
+        // Simple router for About + Privacy pages
+        function router() {
+            const route = window.location.hash.slice(1) || '/';
+            const mainContent = document.getElementById('mainContent');
+            const mainControls = document.getElementById('mainControls');
+
+            if (route === '/about') {
+                mainControls.style.display = 'none';
+                mainContent.innerHTML = `
+                    <div class="static-page">
+                        <h2>About CyberWatch</h2>
+                        <p>CyberWatch is a free cybersecurity news aggregator built and curated by Phila_Mncube. The goal is simple: give security professionals, students, and enthusiasts one place to see breaking news without visiting 10 different sites.</p>
+
+                        <h3>How It Works</h3>
+                        <p>This site automatically pulls public RSS feeds from trusted sources: Krebs on Security, BleepingComputer, The Hacker News, and CISA Alerts. Articles are sorted by date and updated every 15 minutes. We do not host full articles — clicking a headline takes you to the original publisher.</p>
+
+                        <h3>Why This Exists</h3>
+                        <p>Staying on top of CVEs, breaches, and patches is time-consuming. CyberWatch saves you time by centralizing headlines. Use the filters, save articles, and enable CVE alerts for critical updates.</p>
+
+                        <h3>Contact</h3>
+                        <p>Questions or suggestions? Email: contact@cyberwatch.example</p>
+                        <p>Built in 2026. This is an independent project and is not affiliated with any of the news sources listed.</p>
+                    </div>`;
+            } else if (route === '/privacy') {
+                mainControls.style.display = 'none';
+                mainContent.innerHTML = `
+                    <div class="static-page">
+                        <h2>Privacy Policy</h2>
+                        <p>Last updated: May 19, 2026</p>
+
+                        <h3>Information We Collect</h3>
+                        <p>CyberWatch does not collect personal information. We do not require accounts or logins.</p>
+
+                        <h3>Local Storage</h3>
+                        <p>We use your browser's localStorage to save: 1) Your theme preference, 2) Saved articles, 3) Last seen CVE for alerts. This data never leaves your device.</p>
+
+                        <h3>Third-Party Services</h3>
+                        <p>1. <strong>RSS2JSON:</strong> Used to fetch RSS feeds. See their privacy policy.<br>
+                        2. <strong>Google AdSense:</strong> We use Google AdSense to serve ads. Google uses cookies to personalize ads. You can opt out at https://adssettings.google.com. See Google's Privacy Policy.<br>
+                        3. <strong>News Sources:</strong> Clicking an article takes you to third-party sites with their own policies.</p>
+
+                        <h3>Cookies</h3>
+                        <p>We do not set cookies directly. Google AdSense may set cookies for ad personalization and analytics.</p>
+
+                        <h3>Contact</h3>
+                        <p>For privacy questions, email: contact@cyberwatch.example</p>
+                    </div>`;
+            } else {
+                mainControls.style.display = 'flex';
+                mainContent.innerHTML = '<div id="newsContainer" class="loading">Fetching latest cybersecurity news...</div>';
+                if (!allArticles.length) loadNews();
+                else renderArticles();
+            }
+        }
+
+        window.addEventListener('hashchange', router);
+        window.addEventListener('load', router);
+
+        // Filter buttons
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('filter-btn')) {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentFilter = e.target.dataset.source;
+                renderArticles();
+            }
+        });
+
+        document.getElementById('search').addEventListener('input', renderArticles);
+
+        if (Notification.permission === 'granted') {
+            document.getElementById('cveAlertBtn').textContent = 'CVE Alerts On';
+        }
+
+        setInterval(loadNews, 15 * 60 * 1000);
+    </script>
+</body>
+</html>
